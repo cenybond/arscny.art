@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>arscny — выбор шрифтов</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&family=Geist:wght@100..900&family=Golos+Text:wght@400..900&family=Handjet:wght@100..900&family=Jura:wght@300..700&family=Martian+Mono:wdth,wght@75..112.5,100..800&family=Onest:wght@100..900&family=Science+Gothic:wdth,wght@50..200,100..900&family=Sofia+Sans+Extra+Condensed:wght@1..1000&family=Tektur:wdth,wght@75..100,400..900&family=Unbounded:wght@200..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  @font-face { font-family: "Departure Mono"; src: url("https://cdn.jsdelivr.net/gh/rektdeckard/departure-mono@main/public/assets/DepartureMono-Regular.woff2") format("woff2"); }
+  @font-face { font-family: "Martian Grotesk"; src: url("https://cdn.jsdelivr.net/gh/evilmartians/grotesk@main/fonts/webfonts/MartianGrotesk%5Bwdth,wght%5D.woff2") format("woff2"); font-weight: 100 900; font-stretch: 75% 200%; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font: 400 var(--fs-body)/1.45 Geist, system-ui, sans-serif; padding: var(--margin) var(--margin) 0; font-synthesis: none; }
+  .label { font: 400 var(--fs-label)/1.5 "Martian Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+  h1 { font-size: var(--fs-h3); font-weight: 600; letter-spacing: -.02em; margin: var(--s-2) 0; }
+  h2 { font-size: var(--fs-h3); font-weight: 600; }
+  .meta { font-size: var(--fs-small); color: var(--mute); }
+  section { margin-top: var(--s-8); border-top: 1px solid var(--line); padding-top: var(--s-4); }
+  .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-4); }
+  .ref { max-height: 72px; max-width: 240px; border-radius: var(--r-s); vertical-align: middle; }
+  .bar { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: var(--s-3) 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s-3) var(--s-4); border-bottom: 1px solid var(--line); margin-bottom: var(--s-4); }
+  .bar label { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .bar output { color: var(--text); }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  input[type=checkbox] { accent-color: var(--accent); width: 18px; height: 18px; }
+  input[type=text] { width: 100%; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: var(--r-s); padding: 6px 10px; font: inherit; }
+  .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gutter); }
+  @media (max-width: 800px) { .row { grid-template-columns: 1fr; } .bar { position: static; } }
+  label.opt { display: flex; flex-direction: column; gap: var(--s-3); background: var(--surface); border: 2px solid var(--line); border-radius: var(--r-m); padding: var(--s-4); cursor: pointer; min-width: 0; }
+  label.opt:has(input:checked) { border-color: var(--accent); }
+  .name { display: flex; justify-content: space-between; gap: var(--s-3); font-weight: 600; }
+  .name input { accent-color: var(--accent); width: 20px; height: 20px; flex: none; }
+  .sample { overflow: hidden; overflow-wrap: break-word; white-space: pre-line; min-height: 120px; }
+  .pick { margin-top: var(--s-8); margin-inline: calc(var(--margin) * -1); padding: var(--s-5) var(--margin) var(--s-8); border-top: 1px solid var(--line); }
+  #preview { background: #000; border-radius: var(--r-m); padding: var(--s-6) var(--s-4); margin: var(--s-4) 0; border: 1px solid var(--line); overflow: hidden; overflow-wrap: break-word; }
+  #preview p { white-space: pre-line; margin-bottom: var(--s-4); }
+  #preview p:last-child { color: var(--signal); margin: 0; }
+  #code { width: 100%; min-height: 120px; resize: vertical; background: var(--surface); color: var(--signal); border: 1px solid var(--line); border-radius: var(--r-s); padding: var(--s-3); font: 400 13px/1.6 "Martian Mono", monospace; }
+  button { margin-top: var(--s-3); background: var(--accent); color: #000; border: 0; border-radius: var(--r-pill); padding: 12px 24px; font: 600 1rem Geist, sans-serif; cursor: pointer; }
+</style>
+</head>
+<body>
+<span class="label">arscny / выбор шрифтов · только бесплатные, с кириллицей</span>
+<h1>Выбери шрифт в каждом блоке, подкрути ползунки и скопируй настройки снизу</h1>
+<p class="meta">Ползунки действуют на все варианты своего блока, чтобы сравнивать в равных условиях. Текст образца можно менять, « / » переносит строку.</p>
+
+<div id="roles"></div>
+
+<div class="pick">
+  <h2>Как это выглядит вместе</h2>
+  <div id="preview"></div>
+  <textarea id="code" readonly aria-label="Выбранные настройки"></textarea>
+  <button id="copy">Скопировать настройки</button>
+</div>
+
+<script>
+// fonts: [name, minWeight, maxWeight, minWidth, maxWidth, note]
+const ROLES = [
+  { key: 'А', title: 'А · Заголовки', ref: 'ref-heading.png', upper: true,
+    text: 'Сеня делает живые картинки', size: 56, min: 32, max: 120, weight: 600, leading: 1, track: -0.02,
+    fonts: [
+      ['Unbounded', 200, 900, 0, 0, 'Широкий и округлый'],
+      ['Jura', 300, 700, 0, 0, 'Скруглённые углы, технично и мягко'],
+      ['Tektur', 400, 900, 75, 100, 'Срезанные углы, самый технологичный'],
+      ['Science Gothic', 100, 900, 50, 200, 'Квадратный, ширина от узкой до очень широкой'],
+      ['Sofia Sans Extra Condensed', 1, 1000, 0, 0, 'Высокий и узкий, вытянутый'],
+      ['Comfortaa', 300, 700, 0, 0, 'Мягкая круглая геометрия']
+    ] },
+  { key: 'Б', title: 'Б · Подзаголовки и текст', ref: 'ref-sub.png', upper: false,
+    text: 'Коротко о проекте: моя роль, задача и то, что получилось. Дизайн, фото и интерфейс.', size: 28, min: 14, max: 56, weight: 400, leading: 1.15, track: -0.02,
+    fonts: [
+      ['Geist', 100, 900, 0, 0, 'Чистый и техничный'],
+      ['Martian Grotesk', 100, 900, 75, 200, 'С характером, меняется ширина'],
+      ['Golos Text', 400, 900, 0, 0, 'Спокойный, хорошая кириллица'],
+      ['Onest', 100, 900, 0, 0, 'Мягче и круглее']
+    ] },
+  { key: 'В', title: 'В · Мелкие пиксельные элементы', ref: 'ref-pixel.png', upper: true,
+    text: 'Дизайн. Фото. Изображение. / Тот же инстинкт. Дожимай. 0123', size: 18, min: 10, max: 40, weight: 400, leading: 1.5, track: 0,
+    fonts: [
+      ['Departure Mono', 400, 400, 0, 0, 'Настоящий пиксельный, одна толщина'],
+      ['Handjet', 100, 900, 0, 0, 'Узкий пиксельный, толщина меняется'],
+      ['Martian Mono', 100, 800, 75, 112.5, 'Не пиксельный, узкий моноширинный']
+    ] }
+];
+
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const preview = document.getElementById('preview');
+
+for (const [r, role] of ROLES.entries()) {
+  const slider = (id, title, min, max, step, value) =>
+    `<label class="label"><span>${title}: <output data-out="${id}"></output></span><input type="range" data-id="${id}" min="${min}" max="${max}" step="${step}" value="${value}"></label>`;
+  const s = document.createElement('section');
+  s.innerHTML =
+    `<div class="head"><h2>${role.title}</h2><span><span class="label">твой реф </span><img class="ref" src="specimens/${role.ref}" alt="Референс"></span></div>
+     <div class="bar">
+       ${slider('weight', 'толщина', 100, 900, 10, role.weight)}
+       ${slider('leading', 'между строками', 0.8, 1.8, 0.01, role.leading)}
+       ${slider('track', 'между буквами', -0.08, 0.2, 0.005, role.track)}
+       ${slider('size', 'размер', role.min, role.max, 1, role.size)}
+       ${role.fonts.some(f => f[3]) ? slider('width', 'ширина букв', 50, 200, 2.5, 100) : ''}
+       <label class="label"><span>заглавные</span><input type="checkbox" data-id="upper" ${role.upper ? 'checked' : ''}></label>
+       <label class="label"><span>текст образца</span><input type="text" data-id="text" value="${role.text}"></label>
+     </div>
+     <div class="row">${role.fonts.map((f, i) =>
+       `<label class="opt"><span class="name">${role.key}${i + 1} · ${f[0]}<input type="radio" name="r${r}" value="${i}" ${i === 0 ? 'checked' : ''}></span>
+        <span class="sample"></span><span class="meta">${f[5]}. Толщина ${f[1] === f[2] ? f[1] : f[1] + '–' + f[2]}.</span></label>`).join('')}</div>`;
+  document.getElementById('roles').append(s);
+  role.el = s;
+  preview.append(document.createElement('p'));
+}
+
+function read(role) {
+  const get = id => role.el.querySelector(`[data-id=${id}]`);
+  const num = id => get(id) ? +get(id).value : 100;
+  return { weight: num('weight'), leading: num('leading'), track: num('track'), size: num('size'), width: num('width'),
+    upper: get('upper').checked, text: get('text').value.replace(/ \/ /g, '\n') };
+}
+
+function apply(el, font, v) {
+  Object.assign(el.style, {
+    fontFamily: `"${font[0]}", monospace`,
+    fontWeight: clamp(v.weight, font[1], font[2]),
+    fontStretch: font[3] ? clamp(v.width, font[3], font[4]) + '%' : '100%',
+    lineHeight: v.leading,
+    letterSpacing: v.track + 'em',
+    fontSize: v.size > 40 ? `min(${v.size}px, 9vw)` : v.size + 'px',
+    textTransform: v.upper ? 'uppercase' : 'none'
+  });
+  el.textContent = v.text;
+}
+
+function show() {
+  const lines = ROLES.map((role, r) => {
+    const v = read(role);
+    for (const [id, val] of Object.entries(v)) {
+      const out = role.el.querySelector(`[data-out=${id}]`);
+      if (out) out.value = id === 'track' ? val + ' em' : id === 'size' ? val + ' px' : id === 'width' ? val + '%' : val;
+    }
+    role.el.querySelectorAll('.opt').forEach((opt, i) => apply(opt.querySelector('.sample'), role.fonts[i], v));
+    const i = +role.el.querySelector('input[type=radio]:checked').value;
+    const f = role.fonts[i];
+    apply(preview.children[r], f, v);
+    return `${role.key}${i + 1} ${f[0]}: толщина ${clamp(v.weight, f[1], f[2])}, между строками ${v.leading}, между буквами ${v.track}em, размер ${v.size}px` +
+      (f[3] ? `, ширина ${clamp(v.width, f[3], f[4])}%` : '') + (v.upper ? ', заглавные' : '');
+  });
+  document.getElementById('code').value = lines.join('\n');
+}
+
+addEventListener('input', show);
+document.getElementById('copy').addEventListener('click', async e => {
+  const code = document.getElementById('code');
+  try { await navigator.clipboard.writeText(code.value); e.target.textContent = 'Скопировано'; }
+  catch { code.select(); e.target.textContent = 'Выделено, нажми Ctrl+C'; }
+  setTimeout(() => e.target.textContent = 'Скопировать настройки', 2000);
+});
+show();
+</script>
+</body>
+</html>

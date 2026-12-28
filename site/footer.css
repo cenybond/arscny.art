@@ -1,0 +1,116 @@
+/* Футер: сверху ряд с контактами, внизу ASCII «Сотворение Адама» на чёрном (footer.js).
+   Перекрывает черновые .foot* из site.css. Руки прижаты к нижней кромке экрана, всё место над ними отдано тексту и свету. */
+footer.foot#contact {
+  --foot-peek: clamp(24px, 7vh, 80px);   /* полоска светлого раздела над футером, пока он закреплён */
+  position: relative;
+  background: var(--paper);               /* бумага видна только в полоске, весь экран закрывает .foot-pin */
+  color: var(--paper);
+  min-height: 0;
+  padding: 0;
+  display: block;
+  height: 260vh;          /* запас скролла: анимация рук идёт, пока экран футера закреплён */
+  overflow: clip;
+  touch-action: pan-y;
+}
+footer.foot#contact .foot-pin {
+  position: sticky;
+  top: var(--foot-peek);
+  height: calc(100vh - var(--foot-peek));
+  height: calc(100svh - var(--foot-peek));
+  padding: 0;
+  background: var(--ink);
+}
+/* холст на весь закреплённый экран; руки внутри него поставлены к нижней кромке (footer.js, BASE_Y) */
+footer.foot#contact .foot-art {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+/* лучи света сверху (footer-rays.js): под символами, курсор их не трогает */
+footer.foot#contact .foot-rays {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+footer.foot#contact .foot-art canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ряд над руками: компоновка по черновику из Figma. Слева фраза, справа список в два столбца, почта, значки */
+footer.foot#contact .foot-top {
+  position: relative;
+  z-index: 2;
+  padding: clamp(var(--s-5), 9.5vh, 7.5rem) var(--margin) 0;
+  pointer-events: none;     /* курсор над пустым местом доходит до холста с руками */
+}
+footer.foot#contact .foot-top a { pointer-events: auto; }
+/* сетка футера: 12 колонок токенов (--cols, --gutter). Две строки фразы и два ряда пунктов лежат на одних и тех же строках сетки,
+   align-items: baseline ставит их на общую базовую линию. Фраза: колонки 1–6, пункты: 9–10 и 11–12, соцсети под фразой с колонки 1 */
+footer.foot#contact .foot-main {
+  --foot-nav-gap: var(--s-7);   /* зазор между столбцами меню */
+  --foot-nav-inset: var(--s-6); /* на сколько меню отодвинуто левее правого поля */
+  display: grid;
+  /* 10 обычных колонок, два последних столбца под меню по ширине текста: «Категории» упирается в правое поле, как фраза слева в левое */
+  grid-template-columns: repeat(calc(var(--cols) - 2), minmax(0, 1fr)) max-content max-content;
+  column-gap: var(--gutter);
+  row-gap: 0;
+  align-items: baseline;
+}
+footer.foot#contact .foot-title { display: contents; margin: 0; font-size: clamp(1.75rem, 3vw, 4rem); }
+footer.foot#contact .foot-line {
+  display: block;
+  grid-column: 1 / span 6;
+  padding-block: .06em;   /* запас сверху и снизу: «Й» не режется */
+}
+footer.foot#contact .foot-line:nth-child(1) { grid-row: 1; }
+footer.foot#contact .foot-line:nth-child(2) { grid-row: 2; }
+
+/* список разделов: Golos, по левому краю колонок; наведение гасит строку до --mute */
+footer.foot#contact .foot-list { display: contents; list-style: none; margin: 0; padding: 0; }
+footer.foot#contact .foot-list li {
+  font: var(--fw-sub) clamp(1.125rem, 1.3vw, 1.6rem)/var(--lh-sub) var(--font-text);
+  letter-spacing: var(--track-sub);
+}
+footer.foot#contact .foot-list li:nth-child(1) { grid-column: 11; grid-row: 1; }
+footer.foot#contact .foot-list li:nth-child(2) { grid-column: 11; grid-row: 2; }
+footer.foot#contact .foot-list li:nth-child(3) { grid-column: 12; grid-row: 1; margin-left: var(--foot-nav-gap); margin-right: var(--foot-nav-inset); }
+footer.foot#contact .foot-list li:nth-child(4) { grid-column: 12; grid-row: 2; margin-left: var(--foot-nav-gap); margin-right: var(--foot-nav-inset); }
+footer.foot#contact .foot-list a { color: var(--paper); text-decoration: none; transition: color var(--t-fast); }
+footer.foot#contact .foot-list a:hover { color: var(--mute); }
+
+/* значки соцсетей: квадрат с белой рамкой, внутри белый знак, без скруглений.
+   Наведение и фокус: белая заливка плавно поднимается снизу вверх (320 мс, --ease-out), знак поверх заливки чёрный.
+   Слой .rise (заливка + чёрная копия знака) собирает footer-ui.js; обрезка clip-path поднимается синхронно у обоих */
+footer.foot#contact .foot-social { display: flex; gap: var(--s-2); list-style: none; margin: 0; padding: 0; grid-column: 1 / span 6; grid-row: 3; margin-top: clamp(var(--s-5), 4vh, var(--s-7)); }
+footer.foot#contact .foot-social a { display: block; line-height: 0; }
+footer.foot#contact .foot-social svg { display: block; width: clamp(32px, 2.3vw, 46px); height: clamp(32px, 2.3vw, 46px); }
+footer.foot#contact .foot-social .tile { fill: none; stroke: var(--paper); stroke-width: 1; }
+footer.foot#contact .foot-social .g { fill: var(--paper); }
+footer.foot#contact .foot-social .gl { fill: none; stroke: var(--paper); stroke-width: 1.8; }
+footer.foot#contact .foot-social .rise { clip-path: inset(100% 0 0 0); transition: clip-path var(--t-base) var(--ease-out); pointer-events: none; }
+footer.foot#contact .foot-social .rise-fill { fill: var(--paper); }
+footer.foot#contact .foot-social .rise .g { fill: var(--ink); }
+footer.foot#contact .foot-social .rise .gl { stroke: var(--ink); }
+footer.foot#contact .foot-social a:hover .rise,
+footer.foot#contact .foot-social a:focus-visible .rise { clip-path: inset(0 0 0 0); }
+footer.foot#contact .foot-list a:focus-visible,
+footer.foot#contact .foot-social a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+@media (max-width: 767px) {
+  footer.foot#contact .foot-top { padding-top: var(--s-5); }
+  footer.foot#contact .foot-main { row-gap: var(--s-1); grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
+  footer.foot#contact .foot-line { grid-column: 1 / -1; font-size: clamp(1.75rem, 8vw, 2.75rem); }
+  footer.foot#contact .foot-list li:nth-child(1) { grid-column: 1 / span 2; grid-row: 3; margin-top: var(--s-5); }
+  footer.foot#contact .foot-list li:nth-child(2) { grid-column: 1 / span 2; grid-row: 4; }
+  footer.foot#contact .foot-list li:nth-child(3) { grid-column: 3 / span 2; grid-row: 3; margin: var(--s-5) 0 0; }
+  footer.foot#contact .foot-list li:nth-child(4) { grid-column: 3 / span 2; grid-row: 4; margin: 0; }
+  footer.foot#contact .foot-social { grid-column: 1 / -1; grid-row: 5; }
+}

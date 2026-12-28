@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+Thumbs.db
+.DS_Store
+
+# Всё с лицом: только на компьютере, в репозиторий не добавлять
+refs/photos/
+refs/hero-gen/
+preview/portrait/
+preview/likeness/

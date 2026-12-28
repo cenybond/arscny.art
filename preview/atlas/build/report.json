@@ -1,0 +1,313 @@
+{
+ "clips": {},
+ "full": {
+  "bytes": 4114432,
+  "tris": 136996,
+  "verts": 68990,
+  "pieces": [
+   "HeadNeck 9000",
+   "L_Hand 6999",
+   "R_Hand 6999",
+   "Hoodie 46000",
+   "L_Sleeve 9999",
+   "R_Sleeve 9999",
+   "Pants 34000",
+   "L_Sneaker 7000",
+   "R_Sneaker 7000"
+  ]
+ },
+ "web": {
+  "bytes": 883272,
+  "tris": 45294,
+  "verts": 23110,
+  "pieces": [
+   "HeadNeck 2600",
+   "L_Hand 2299",
+   "R_Hand 2299",
+   "Hoodie 15500",
+   "L_Sleeve 3299",
+   "R_Sleeve 3299",
+   "Pants 11000",
+   "L_Sneaker 2499",
+   "R_Sneaker 2499"
+  ]
+ },
+ "seams": {
+  "fall: конец = начало": {
+   "maxBoneDeg": 0,
+   "bone": "Neck",
+   "hipsMm": 0
+  },
+  "panic: конец = начало": {
+   "maxBoneDeg": 0,
+   "bone": "L_ForeArm",
+   "hipsMm": 0
+  },
+  "fall(0) → land(0)": {
+   "maxBoneDeg": 0,
+   "bone": "Neck",
+   "hipsMm": 0
+  },
+  "land(конец) → panic(0)": {
+   "maxBoneDeg": 0,
+   "bone": "L_ForeArm",
+   "hipsMm": 0
+  }
+ },
+ "floor": {
+  "land": {
+   "minY_mm": 0,
+   "at": 7.275,
+   "wholeClipMinY_mm": 0,
+   "checkedFrom": 7
+  },
+  "panic": {
+   "minY_mm": 0,
+   "at": 6.425,
+   "wholeClipMinY_mm": 0,
+   "checkedFrom": 0
+  }
+ },
+ "pinch": {
+  "fall": {
+   "HeadNeck": {
+    "minAreaRatio": 0.272,
+    "at": 0.44,
+    "maxTrisBelow25pct": 0
+   },
+   "L_Hand": {
+    "minAreaRatio": 0.091,
+    "at": 1.56,
+    "maxTrisBelow25pct": 2
+   },
+   "R_Hand": {
+    "minAreaRatio": 0.147,
+    "at": 0.13,
+    "maxTrisBelow25pct": 2
+   },
+   "Hoodie": {
+    "minAreaRatio": 0.015,
+    "at": 1.56,
+    "maxTrisBelow25pct": 84
+   },
+   "L_Sleeve": {
+    "minAreaRatio": 0.009,
+    "at": 1.56,
+    "maxTrisBelow25pct": 45
+   },
+   "R_Sleeve": {
+    "minAreaRatio": 0.019,
+    "at": 1.88,
+    "maxTrisBelow25pct": 46
+   },
+   "Pants": {
+    "minAreaRatio": 0.005,
+    "at": 0.06,
+    "maxTrisBelow25pct": 159
+   },
+   "L_Sneaker": {
+    "minAreaRatio": 0.008,
+    "at": 1.75,
+    "maxTrisBelow25pct": 11
+   },
+   "R_Sneaker": {
+    "minAreaRatio": 0.008,
+    "at": 0.25,
+    "maxTrisBelow25pct": 11
+   }
+  },
+  "land": {
+   "HeadNeck": {
+    "minAreaRatio": 0.046,
+    "at": 1.13,
+    "maxTrisBelow25pct": 15
+   },
+   "L_Hand": {
+    "minAreaRatio": 0.054,
+    "at": 5.25,
+    "maxTrisBelow25pct": 10
+   },
+   "R_Hand": {
+    "minAreaRatio": 0.018,
+    "at": 5.25,
+    "maxTrisBelow25pct": 10
+   },
+   "Hoodie": {
+    "minAreaRatio": 0.003,
+    "at": 7.5,
+    "maxTrisBelow25pct": 426
+   },
+   "L_Sleeve": {
+    "minAreaRatio": 0.009,
+    "at": 2.1,
+    "maxTrisBelow25pct": 184
+   },
+   "R_Sleeve": {
+    "minAreaRatio": 0.006,
+    "at": 2.1,
+    "maxTrisBelow25pct": 187
+   },
+   "Pants": {
+    "minAreaRatio": 0.002,
+    "at": 2.78,
+    "maxTrisBelow25pct": 308
+   },
+   "L_Sneaker": {
+    "minAreaRatio": 0.009,
+    "at": 3.3,
+    "maxTrisBelow25pct": 81
+   },
+   "R_Sneaker": {
+    "minAreaRatio": 0.006,
+    "at": 0.3,
+    "maxTrisBelow25pct": 81
+   }
+  },
+  "panic": {
+   "HeadNeck": {
+    "minAreaRatio": 0.044,
+    "at": 4.8,
+    "maxTrisBelow25pct": 16
+   },
+   "L_Hand": {
+    "minAreaRatio": 0.099,
+    "at": 7.05,
+    "maxTrisBelow25pct": 1
+   },
+   "R_Hand": {
+    "minAreaRatio": 0.04,
+    "at": 7.57,
+    "maxTrisBelow25pct": 1
+   },
+   "Hoodie": {
+    "minAreaRatio": 0.001,
+    "at": 5.78,
+    "maxTrisBelow25pct": 544
+   },
+   "L_Sleeve": {
+    "minAreaRatio": 0.002,
+    "at": 0.3,
+    "maxTrisBelow25pct": 229
+   },
+   "R_Sleeve": {
+    "minAreaRatio": 0.003,
+    "at": 2.7,
+    "maxTrisBelow25pct": 210
+   },
+   "Pants": {
+    "minAreaRatio": 0.168,
+    "at": 1.42,
+    "maxTrisBelow25pct": 1
+   },
+   "L_Sneaker": {
+    "minAreaRatio": 0.858,
+    "at": 3.38,
+    "maxTrisBelow25pct": 0
+   },
+   "R_Sneaker": {
+    "minAreaRatio": 0.858,
+    "at": 0,
+    "maxTrisBelow25pct": 0
+   }
+  }
+ },
+ "joints": {
+  "Hips": [
+   0,
+   1.015,
+   -0.01
+  ],
+  "Spine": [
+   0,
+   1.115,
+   -0.01
+  ],
+  "Chest": [
+   0,
+   1.295,
+   -0.012
+  ],
+  "Neck": [
+   0,
+   1.545,
+   -0.025
+  ],
+  "Head": [
+   0,
+   1.66,
+   -0.01
+  ],
+  "L_Shoulder": [
+   0.035,
+   1.515,
+   -0.02
+  ],
+  "L_UpperArm": [
+   0.195,
+   1.47,
+   -0.02
+  ],
+  "L_ForeArm": [
+   0.335,
+   1.238,
+   0
+  ],
+  "L_Hand": [
+   0.447,
+   1.057,
+   0.02
+  ],
+  "R_Shoulder": [
+   -0.035,
+   1.515,
+   -0.02
+  ],
+  "R_UpperArm": [
+   -0.195,
+   1.47,
+   -0.02
+  ],
+  "R_ForeArm": [
+   -0.335,
+   1.238,
+   0
+  ],
+  "R_Hand": [
+   -0.447,
+   1.057,
+   0.02
+  ],
+  "L_UpLeg": [
+   0.092,
+   0.97,
+   0
+  ],
+  "L_Leg": [
+   0.128,
+   0.55,
+   -0.008
+  ],
+  "L_Foot": [
+   0.136,
+   0.11,
+   -0.03
+  ],
+  "R_UpLeg": [
+   -0.092,
+   0.97,
+   0
+  ],
+  "R_Leg": [
+   -0.128,
+   0.55,
+   -0.008
+  ],
+  "R_Foot": [
+   -0.136,
+   0.11,
+   -0.03
+  ]
+ },
+ "manHasLand": true,
+ "builtAt": "2026-12-25T12:35:24.274Z"
+}

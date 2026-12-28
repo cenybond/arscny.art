@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" class="ldr-pending">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARSCNY — portfolio (draft)</title>
+<link rel="icon" href="../design/logo.svg" type="image/svg+xml">
+<link rel="preload" href="../design/fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../design/fonts/golos-text-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../design/tokens.css">
+<link rel="stylesheet" href="../design/loader/loader.css">
+<link rel="stylesheet" href="site.css?v=9">
+<link rel="stylesheet" href="footer.css?v=16">
+</head>
+<body>
+
+<header class="site-head">
+  <a href="#top" aria-label="arscny — home">
+    <svg class="site-logo" viewBox="161 411 940 439" role="img" aria-label="arscny"><path d="M389 411 683 850H380.5a219.5 219.5 0 0 1 0-439Z"/><path d="M492 411H702L996 850H786Z"/><path d="M805 411H1101L953 632Z"/></svg>
+  </a>
+  <nav class="site-nav t-label">
+    <a href="#work" data-story="0.62">Work</a>
+    <a href="#about" data-story="0.2">About</a>
+    <a href="#contact" data-foot="1">Contact</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- 1–6: главный экран → стекло → падение с текстом → тоннель работ. Всё на одном холсте, ведёт скролл. -->
+  <section class="story" id="story">
+    <div class="stage">
+      <div class="hero-grid" id="hero-grid" aria-hidden="true"><div class="hero-grid-lines"></div></div>
+      <canvas id="stage" aria-label="ARSCNY portfolio. Floating letters, a falling character and a tunnel of works."></canvas>
+      <div class="hint" id="hint" role="img" aria-label="Scroll to start">
+        <span class="hint-label" aria-hidden="true">Scroll to start</span>
+        <svg class="hint-arrow" viewBox="0 0 120 48" aria-hidden="true"><polyline points="9,9 60,39 111,9"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7: выбор категорий (реф: список Carousels / Rings / Grids) -->
+  <section class="cats" id="cats" data-theme="light">
+    <div class="cats-pin">
+      <div class="cats-rail" id="cats-rail" aria-hidden="true"><canvas></canvas></div>
+      <ul class="cats-list" id="cats-list"></ul>
+      <div class="cats-view" id="cats-view" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- 8: футер. Сверху ряд на 12-колоночной сетке: фраза и соцсети слева, список разделов справа. Внизу ASCII «Сотворение Адама» (footer.js).
+       Высокий блок: внутри липкий экран, скролл разыгрывает анимацию. Шапка в футере прячется (footer-ui.js), лого живёт здесь. -->
+  <footer class="foot" id="contact">
+    <div class="foot-pin">
+      <div class="foot-art" aria-label="Two hands reaching for each other, drawn in characters" role="img"></div>
+      <div class="foot-top">
+        <div class="foot-main">
+          <h2 class="foot-title t-h1"><span class="foot-line">Обсудим</span><span class="foot-line">ваш проект</span></h2>
+          <ul class="foot-list">
+            <li><a href="#work" data-story="0.62">Работы</a></li>
+            <li><a href="#about" data-story="0.2">Обо мне</a></li>
+            <li><a href="#skills" data-story="0.2">Навыки</a></li>
+            <li><a href="#cats" data-goto="cats">Категории</a></li>
+          </ul>
+          <ul class="foot-social">
+            <li><a href="#" aria-label="X"><svg viewBox="0 0 32 32" aria-hidden="true"><rect class="tile" x=".5" y=".5" width="31" height="31"/><path class="g" transform="translate(8.69 8.69) scale(0.609)" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></li>
+            <li><a href="#" aria-label="LinkedIn"><svg viewBox="0 0 32 32" aria-hidden="true"><rect class="tile" x=".5" y=".5" width="31" height="31"/><path class="g" transform="translate(5.77 5.17) scale(0.877)" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452z"/></svg></a></li>
+            <li><a href="#" aria-label="Instagram"><svg viewBox="0 0 32 32" aria-hidden="true"><rect class="tile" x=".5" y=".5" width="31" height="31"/><rect class="gl" x="8.4" y="8.4" width="15.2" height="15.2" rx="4"/><circle class="gl" cx="16" cy="16" r="3.5"/><circle class="g" cx="20.4" cy="11.6" r="1.05"/></svg></a></li>
+            <li><a href="#" aria-label="Threads"><svg viewBox="0 0 32 32" aria-hidden="true"><rect class="tile" x=".5" y=".5" width="31" height="31"/><path class="g" transform="translate(7.50 7.50) scale(0.708)" d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></a></li>
+            <li><a href="#" aria-label="Telegram"><svg viewBox="0 0 32 32" aria-hidden="true"><rect class="tile" x=".5" y=".5" width="31" height="31"/><path class="g" transform="translate(-0.21 -0.62) scale(1.336)" d="M16.906 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></a></li>
+            <li><a href="#" aria-label="Facebook"><svg viewBox="0 0 32 32" aria-hidden="true"><rect class="tile" x=".5" y=".5" width="31" height="31"/><path class="g" transform="translate(5.14 4.86) scale(0.897)" d="M13.5 22v-8.2h2.8l.5-3.3h-3.3V8.4c0-.9.4-1.7 1.8-1.7h1.6V3.9S15.7 3.6 14.4 3.6c-2.7 0-4.4 1.6-4.4 4.5v2.4H7.2v3.3H10V22z"/></svg></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"></script>
+<script src="smooth.js?v=3"></script>
+<script src="../design/loader/loader.js"></script>
+<script src="tunnel.js?v=17"></script>
+<script src="stage.js?v=24"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+<script type="module" src="figure3d.js?v=7"></script>
+<script src="sections.js?v=6"></script>
+<script src="footer-rays.js?v=5"></script>
+<script src="footer.js?v=16"></script>
+<script src="footer-ui.js?v=6"></script>
+<script src="../design/logo-hop.js"></script>
+<script>
+  // ?noloader пропускает загрузку, удобно при работе над сценой
+  if (/noloader/.test(location.search)) { document.documentElement.classList.remove('ldr-pending'); ArscnyIntro(); }
+  else ArscnyLoader.create({ onReveal: ArscnyIntro }).start();
+</script>
+</body>
+</html>

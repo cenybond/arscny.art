@@ -1,0 +1,87 @@
+/* arscny.art — загрузочный экран.
+   Берёт цвета и шрифты из tokens.css, если он подключён; иначе работает на запасных значениях.
+   Чтобы не мигнула страница до запуска скрипта, поставь на <html> класс ldr-pending. */
+
+html.ldr-pending::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: var(--ink, #000);
+}
+html.ldr-lock,
+html.ldr-pending { overflow: hidden; }
+
+.ldr {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  color: var(--paper, #f6f3f9);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity var(--t-base, 320ms) linear;
+}
+.ldr--leaving { opacity: 0; pointer-events: none; }
+
+.ldr__curtain {
+  position: absolute;
+  inset: 0;
+  background: var(--ink, #000);
+  will-change: transform;
+}
+
+.ldr__mark {
+  position: fixed;
+  left: 0;
+  top: 0;
+  display: block;
+  overflow: visible;
+  fill: currentColor;
+  transform-origin: 0 0;
+  will-change: transform;
+  pointer-events: none;
+}
+.ldr__track { opacity: 0.18; }
+
+.ldr__portal {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ldr__hole { fill: var(--ink, #000); }
+.ldr__veil { fill: var(--paper, #f6f3f9); }
+
+.ldr__label {
+  position: absolute;
+  font: 400 var(--fs-label, 0.6875rem)/1.4 var(--font-mono, ui-monospace, Consolas, monospace);
+  letter-spacing: var(--track-mono, 0);
+  text-transform: uppercase;
+  color: var(--mute, #8d8b91);
+  white-space: nowrap;
+}
+.ldr__count-wrap {
+  position: absolute;
+  left: var(--margin, 24px);
+  bottom: calc(var(--margin, 24px) - 0.06em);
+  overflow: hidden;
+  font-size: var(--fs-mega, clamp(4rem, 15vw, 15rem));
+  line-height: 0.82;
+  padding-top: 0.04em;
+}
+.ldr__count {
+  display: block;
+  font-family: var(--font-display, "Helvetica Neue", Arial, sans-serif);
+  font-weight: var(--fw-display, 600);
+  font-stretch: var(--wdth-display, 100%);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--track-display, -0.05em);
+  will-change: transform;
+}
+
+.ldr--static { cursor: default; }
+.ldr--static .ldr__count-wrap { display: none; }

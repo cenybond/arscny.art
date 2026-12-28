@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru" class="ldr-pending">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>arscny — загрузка</title>
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="loader.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font: var(--fw-body) var(--fs-body)/var(--lh-body) var(--font-text); letter-spacing: var(--track-body); overflow-x: hidden; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+  .label { font: 400 var(--fs-label)/var(--lh-mono) var(--font-mono); letter-spacing: var(--track-mono); text-transform: uppercase; color: var(--mute); }
+
+  /* Шапка */
+  .site-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); padding: var(--s-5) var(--margin); }
+  .site-logo { display: block; width: clamp(56px, 5.5vw, 80px); height: auto; fill: currentColor; overflow: visible; color: var(--text); }
+  .site-nav { display: flex; gap: var(--s-5); }
+  .site-nav a { color: var(--text); text-decoration: none; }
+  @media (max-width: 720px) { .site-nav { gap: var(--s-3); } }
+
+  main { padding: var(--s-9) var(--margin) var(--s-10); }
+  h1 { font-family: var(--font-display); font-size: var(--fs-hero); font-weight: var(--fw-display); font-stretch: var(--wdth-display); line-height: var(--lh-display); letter-spacing: var(--track-display); text-transform: uppercase; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .w { display: inline-block; overflow: hidden; vertical-align: top; padding-block: .12em; margin-block: -.12em; }
+  .w > span { display: inline-block; transform: translateY(140%); }
+  .ldr-revealed .w > span, .no-loader .w > span { transform: none; transition: transform var(--t-scene) var(--ease-out); transition-delay: calc(200ms + var(--i) * 90ms); }
+  .rows { margin-top: var(--s-9); border-top: 1px solid var(--line); }
+  .rows div { display: flex; justify-content: space-between; gap: var(--s-4); padding: var(--s-4) 0; border-bottom: 1px solid var(--line); font-size: var(--fs-pixel); opacity: 0; }
+  .ldr-revealed .rows div, .no-loader .rows div { opacity: 1; transition: opacity var(--t-slow) linear; transition-delay: calc(600ms + var(--i) * 80ms); }
+
+  /* Панель просмотра (только для демо) */
+  .panel { position: fixed; z-index: 10000; left: var(--margin); right: var(--margin); bottom: var(--s-4); display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-3); align-items: center; padding: var(--s-3); background: rgba(15,15,16,.92); border: 1px solid var(--line); border-radius: var(--r-s); max-width: 760px; margin-left: auto; }
+  .panel button, .panel select { font: 400 var(--fs-label)/1 var(--font-mono); letter-spacing: var(--track-mono); text-transform: uppercase; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: var(--r-pill); padding: var(--s-2) var(--s-3); cursor: pointer; }
+  .panel select { appearance: none; -webkit-appearance: none; }
+  .panel option { background: var(--ink-2); }
+  .panel button:hover { background: var(--text); color: var(--bg); }
+  .panel button:focus-visible, .panel select:focus-visible, .panel input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .panel label { display: inline-flex; align-items: center; gap: var(--s-2); cursor: pointer; }
+  .panel input[type=checkbox] { accent-color: var(--accent); }
+  .scrub { flex: 1 1 220px; display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+  .scrub input { flex: 1; min-width: 0; accent-color: var(--accent); }
+  .scrub output { width: 5.5em; text-align: right; }
+  .panel.min { left: auto; }
+  .panel.min > :not(.toggle) { display: none; }
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <a href="#" aria-label="arscny — на главную">
+    <svg id="site-logo" class="site-logo" viewBox="161 411 940 439" role="img" aria-label="arscny"><path d="M389 411 683 850H380.5a219.5 219.5 0 0 1 0-439Z"/><path d="M492 411H702L996 850H786Z"/><path d="M805 411H1101L953 632Z"/></svg>
+  </a>
+  <nav class="site-nav label"><a href="#">Работы</a><a href="#">Обо мне</a><a href="#">Контакты</a></nav>
+</header>
+
+<main>
+  <span class="label">Портфолио, 2026</span>
+  <h1><span class="w"><span style="--i:0">Сеня</span></span> <span class="w"><span style="--i:1">делает</span></span> <span class="w"><span style="--i:2"><em>живые</em></span></span> <span class="w"><span style="--i:3">картинки</span></span></h1>
+  <div class="rows">
+    <div class="label" style="--i:0"><span>Проект один</span><span>2026</span></div>
+    <div class="label" style="--i:1"><span>Проект два</span><span>2025</span></div>
+    <div class="label" style="--i:2"><span>Проект три</span><span>2025</span></div>
+  </div>
+</main>
+
+<div class="panel label" data-ldr-ignore aria-label="Панель просмотра загрузки">
+  <button id="replay" type="button">Повторить</button>
+  <label>Скорость
+    <select id="speed">
+      <option value="1">1×</option>
+      <option value="0.75" selected>0.75×</option>
+      <option value="0.5">0.5×</option>
+      <option value="0.25">0.25×</option>
+      <option value="0.1">0.1×</option>
+    </select>
+  </label>
+  <label><input type="checkbox" id="slow" checked> Медленная сеть</label>
+  <label><input type="checkbox" id="reduced"> Без движения</label>
+  <div class="scrub">
+    <button id="pause" type="button">Пауза</button>
+    <input id="frame" type="range" min="0" max="1000" value="0" aria-label="Кадр финала">
+    <output id="frame-out">финал</output>
+  </div>
+  <button class="toggle" id="hide" type="button" aria-label="Свернуть панель">—</button>
+</div>
+
+<script src="loader.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var params = new URLSearchParams(location.search);
+  var speedSel = $('speed'), slow = $('slow'), reduced = $('reduced'), frame = $('frame'), out = $('frame-out'), pauseBtn = $('pause');
+  if (params.get('speed')) speedSel.value = params.get('speed');
+  if (params.get('reduced') === '1') reduced.checked = true;
+  if (params.get('slow') === '0') slow.checked = false;
+
+  var loader = null, simTimer = null;
+  var END = ArscnyLoader.TIMING.end;
+
+  // Имитация медленной сети: неровные шаги прогресса в «времени загрузчика».
+  function simulate(l) {
+    var p = 0;
+    (function step() {
+      if (l.phase === 'gone') return;
+      if (!l.paused) {
+        p = Math.min(1, p + 0.03 + Math.random() * 0.12);
+        l.setProgress(p);
+      }
+      if (p < 1) simTimer = setTimeout(step, (120 + Math.random() * 320) / l.speed);
+    })();
+  }
+
+  function run() {
+    if (loader) loader.destroy();
+    clearTimeout(simTimer);
+    document.documentElement.classList.remove('ldr-revealed', 'no-loader');
+    window.scrollTo(0, 0);
+    pauseBtn.textContent = 'Пауза';
+    out.textContent = 'финал';
+    frame.value = 0;
+    loader = ArscnyLoader.create({
+      track: slow.checked ? 'manual' : 'auto',
+      speed: +speedSel.value,
+      reducedMotion: reduced.checked ? true : null,
+      onDone: function () { out.textContent = 'готово'; }
+    });
+    window.loader = loader;
+    loader.start();
+    if (slow.checked) simulate(loader);
+  }
+
+  $('replay').onclick = run;
+  slow.onchange = reduced.onchange = run;
+  speedSel.onchange = function () { if (loader) loader.speed = +speedSel.value; };
+  pauseBtn.onclick = function () {
+    if (!loader || loader.phase === 'gone') return;
+    if (loader.paused) { loader.resume(); pauseBtn.textContent = 'Пауза'; }
+    else { loader.pause(); pauseBtn.textContent = 'Дальше'; }
+  };
+  frame.oninput = function () {
+    if (!loader || loader.phase === 'gone') run();
+    if (loader.reduced) return;
+    var t = frame.value / 1000 * END;
+    loader.seek('outro', t);
+    pauseBtn.textContent = 'Дальше';
+    out.textContent = Math.round(t) + ' мс';
+  };
+  $('hide').onclick = function () {
+    var p = document.querySelector('.panel');
+    p.classList.toggle('min');
+    this.textContent = p.classList.contains('min') ? '+' : '—';
+    this.setAttribute('aria-label', p.classList.contains('min') ? 'Развернуть панель' : 'Свернуть панель');
+  };
+
+  run();
+})();
+</script>
+<script src="../logo-hop.js"></script>
+</body>
+</html>

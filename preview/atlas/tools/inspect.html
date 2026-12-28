@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Atlas · осмотр исходника</title>
+<style>html,body{margin:0;height:100%;background:#111;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head>
+<body><script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); document.body.appendChild(r.domElement);
+const sc = new THREE.Scene(); sc.background = new THREE.Color(0x222226);
+sc.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.2)); const d = new THREE.DirectionalLight(0xffffff, 2); d.position.set(1, 2, 3); sc.add(d);
+const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.01, 50);
+const url = new URLSearchParams(location.search).get('f') || '../source/Atlas.glb';
+const g = await new GLTFLoader().loadAsync(url);
+g.scene.traverse((o) => { if (o.isMesh) o.material = new THREE.MeshStandardMaterial({ color: 0xb8b8b8, roughness: 0.6, side: THREE.DoubleSide }); });
+sc.add(g.scene);
+window.view = (az, y = 0.93, dist = 4.2, ty = 0.93, fov = 30) => { cam.fov = fov; cam.updateProjectionMatrix(); cam.position.set(Math.sin(az) * dist, y, Math.cos(az) * dist); cam.lookAt(0, ty, 0); d.position.copy(cam.position).add(new THREE.Vector3(1, 2, 0)); r.render(sc, cam); };
+window.look = (p, t, fov = 30) => { cam.fov = fov; cam.updateProjectionMatrix(); cam.position.set(...p); cam.lookAt(...t); d.position.copy(cam.position).add(new THREE.Vector3(0.5, 1, 0)); r.render(sc, cam); };
+window.wire = (on) => { g.scene.traverse((o) => { if (o.isMesh) o.material.wireframe = on; }); r.render(sc, cam); };
+view(0); window.ready = true;
+</script></body></html>

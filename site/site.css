@@ -1,0 +1,70 @@
+/* Черновая структура. Цвета и шрифты из design/tokens.css */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--ink); color: var(--paper); font: var(--fw-body) var(--fs-body)/var(--lh-body) var(--font-text); -webkit-font-smoothing: antialiased; }
+.muted { color: var(--mute); }
+
+.site-head { position: fixed; z-index: 20; inset: 0 0 auto 0; display: flex; justify-content: space-between; align-items: center; padding: var(--s-5) var(--margin); color: #fff; mix-blend-mode: difference; }
+.site-head a { color: inherit; text-decoration: none; }
+/* в футере шапка уходит: лого и разделы там свои (footer-ui.js) */
+.site-head { transition: opacity var(--t-base), transform var(--t-slow) var(--ease-out); }
+.site-head.is-away { opacity: 0; transform: translateY(-100%); pointer-events: none; }
+.site-logo { display: block; width: clamp(56px, 5.5vw, 80px); height: auto; fill: currentColor; overflow: visible; }
+.site-nav { display: flex; gap: var(--s-5); }
+
+/* 1–6 */
+.story { height: 1600vh; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.stage canvas { position: relative; display: block; width: 100%; height: 100%; touch-action: pan-y; }
+/* сетка за текстом: белые линии, медленно плывут по диагонали, по краям уходят в чёрную виньетку.
+   Маска на обёртке (она неподвижна), едет только внутренний слой: шаг сдвига равен шагу сетки, поэтому цикл бесшовный.
+   Прозрачность ведёт stage.js от скролла. */
+.hero-grid { --cell: 128px; position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  mask-composite: intersect; }
+.hero-grid-lines { position: absolute; inset: calc(var(--cell) * -1); will-change: transform;
+  /* линия мягкая (профиль ~4px с пиком в центре): на дробных сдвигах она не дрожит между яркой и тусклой, то есть не мигает */
+  background-image: linear-gradient(180deg, transparent 0, rgba(255, 255, 255, .11) 2px, transparent 4px), linear-gradient(90deg, transparent 0, rgba(255, 255, 255, .11) 2px, transparent 4px);
+  background-size: var(--cell) var(--cell);
+  backface-visibility: hidden;
+  animation: grid-drift 36s linear infinite; }
+@keyframes grid-drift { to { transform: translate3d(var(--cell), var(--cell), 0); } }
+@media (prefers-reduced-motion: reduce) { .hero-grid-lines { animation: none; } }
+.hint { position: absolute; left: 50%; bottom: clamp(12px, 2.2vh, 24px); transform: translateX(-50%); pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 1.6vh, 18px); }
+/* подпись над стрелкой: шрифт подзаголовков, бледно-серая, едва видно; прыгает вместе со стрелкой */
+.hint-label { font: var(--fw-sub) clamp(15px, 1.2vw, 20px)/var(--lh-sub) var(--font-text); letter-spacing: var(--track-sub); color: var(--mute); opacity: .55; white-space: nowrap; animation: hint-hop 7s infinite; }
+/* стрелка «скролль»: широкий толстый шеврон со срезанным углом, как штрихи букв; два медленных плавных прыжка, пауза, снова */
+.hint-arrow { display: block; width: clamp(84px, 8vw, 132px); height: auto; fill: none; stroke: var(--paper); stroke-width: 13; stroke-linejoin: bevel; stroke-linecap: butt; overflow: visible; animation: hint-hop 7s infinite; }
+@keyframes hint-hop {
+  0%, 100% { transform: translateY(0); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  18% { transform: translateY(-22px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  38% { transform: translateY(0); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  54% { transform: translateY(-11px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  70% { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) { .hint-arrow, .hint-label { animation: none; } }
+
+/* 5 */
+.cats { position: relative; z-index: 2; margin-top: -100vh; background: var(--paper); color: var(--ink); } /* наплывает на последний экран сцены */
+.cats-pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; grid-template-columns: 57% 43%; overflow: hidden; }
+.cats-rail { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.cats-list { position: relative; list-style: none; align-self: center; padding-left: calc(var(--margin) + var(--s-5)); }
+.cats-list button { display: flex; align-items: center; border: 0; background: none; cursor: pointer; color: inherit; padding-left: calc(1.2em * var(--w, 0)); font: var(--fw-sub) clamp(2rem, 5.2vw, 5rem)/1.12 var(--font-text); letter-spacing: var(--track-sub); }
+/* стрелка: стержень и наконечник той же толщины, что штрихи букв (0.1em), углы срезаны, не острые */
+.cats-arrowbox { position: absolute; left: 0; top: 0; width: .9em; height: .63em; pointer-events: none; will-change: transform; }
+.cats-arrow { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 10; stroke-linejoin: bevel; stroke-linecap: butt; overflow: visible; }
+.cats-list button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cats-view { position: relative; overflow: hidden; }
+.cats-card { position: absolute; left: 0; top: 0; background-size: cover; background-position: center; will-change: transform; }
+@media (max-width: 720px) {
+  .cats-pin { grid-template-columns: 1fr; grid-template-rows: 52% 48%; }
+  .cats-list { align-self: end; padding-bottom: var(--s-4); }
+}
+
+
+/* 8 */
+.foot { background: var(--signal); color: var(--ink); padding: var(--s-8) var(--margin) var(--s-5); min-height: 70vh; display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-7); }
+.foot-word { width: 100%; height: 38vh; fill: currentColor; }
+.foot-word text { font-family: var(--font-display); font-weight: 800; font-size: 200px; }
+.foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-4); }

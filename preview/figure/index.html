@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D-человек · превью (не сайт)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #9a9aa2; font: 12px/1.4 ui-monospace, Consolas, monospace; overflow: hidden; }
+  canvas { display: block; }
+  #ui { position: fixed; left: 14px; bottom: 14px; display: flex; gap: 14px; align-items: center; background: rgba(0,0,0,.55); padding: 8px 12px; border: 1px solid #222; }
+  #ui button { background: #111; color: #bbb; border: 1px solid #333; padding: 4px 10px; font: inherit; cursor: pointer; }
+  #ui button.on { color: #000; background: #c9c9cc; }
+  #ui input[type=range] { width: 320px; }
+  #info { position: fixed; left: 14px; top: 12px; white-space: pre; color: #6c6c74; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="info"></div>
+<div id="ui">
+  <button id="bFall">падение</button>
+  <button id="bLand">приземление</button>
+  <button id="bPanic">паника в зале</button>
+  <button id="bChain" title="падение (2 цикла) → приземление → паника, всё от скролла">шов: падение → приземление → паника</button>
+  <label>прогресс скролла <input id="prog" type="range" min="0" max="1" step="0.0005" value="0"></label>
+  <span id="pv">0.000</span>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// Единицы сайта (tunnel.js): FIG_H = 430 ↔ рост модели 1.78 м.
+const K = 1.78 / 430;
+// land не зациклен: один проход 0 → 1, конец = первый кадр panic, начало = первый кадр fall.
+// chain: падение 2 цикла → приземление → паника 1 цикл; фаза chain в «пикселях» колеса.
+const CHAIN = { fall: 2 * 900, land: 4000, panic: 3200 };
+const CHAIN_LEN = CHAIN.fall + CHAIN.land + CHAIN.panic;
+const CYCLES = { fall: 6, land: 1, panic: 2, chain: CHAIN_LEN }; // сколько циклов на весь ползунок
+const PX_PER_CYCLE = { fall: 900, land: 4000, panic: 3200, chain: 1 }; // пикселей колеса на один цикл
+const WEB = new URLSearchParams(location.search).has('web'); // ?web → облегчённая man-web.glb
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x000000);
+const camera = new THREE.PerspectiveCamera(44, 1, 0.05, 200);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableZoom = false; // колесо = скролл
+controls.enableDamping = false;
+
+// ---------- свет ----------
+// контурный свет: спереди-сверху от человека (против камеры), слегка холодный, мягкий
+const rimA = new THREE.DirectionalLight(0xdfe4ff, 2.4); rimA.position.set(2.2, 3.2, 3.5);
+const rimB = new THREE.DirectionalLight(0xdfe4ff, 1.6); rimB.position.set(-2.6, 2.6, 3.0);
+scene.add(rimA, rimB, rimA.target, rimB.target);
+// свет пола: сверху вниз на пятно, тень под ногами
+const spot = new THREE.SpotLight(0xe8e8ea, 18, 12, 0.55, 0.9, 1.4);
+spot.position.set(0, 5.5, 0); spot.target.position.set(0, 0, 0);
+scene.add(spot, spot.target);
+// отражённый от пола свет снизу (нижние поверхности чуть светлее)
+const hemi = new THREE.HemisphereLight(0x000000, 0x3a3a3e, 0.9);
+scene.add(hemi);
+
+// пол: круглое пятно света, светло-серый центр (не чисто белый), мягкий спад в чёрное
+function floorTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(256, 256, 0, 256, 256, 256);
+  gr.addColorStop(0, 'rgba(176,176,180,1)'); gr.addColorStop(0.2, 'rgba(168,168,172,0.92)');
+  gr.addColorStop(0.5, 'rgba(110,110,116,0.45)'); gr.addColorStop(0.75, 'rgba(60,60,64,0.15)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshBasicMaterial({ map: floorTex(), transparent: true, depthWrite: false }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = 0.001;
+// мягкая контактная тень: общее пятно под телом и два под стопами, идут за костями
+function blobTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(0,0,0,0.85)'); gr.addColorStop(0.5, 'rgba(0,0,0,0.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c);
+}
+const blobMat = new THREE.MeshBasicMaterial({ map: blobTex(), transparent: true, depthWrite: false });
+const shadowCatcher = new THREE.Group();
+const blobs = [[0.7, 0.45], [0.22, 0.32], [0.22, 0.32]].map(([w, d]) => {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d * 1.0), blobMat); m.rotation.x = -Math.PI / 2; m.position.y = 0.002; shadowCatcher.add(m); return m;
+});
+scene.add(floor, shadowCatcher);
+
+// стена работ: заглушки-картины по кругу R = 1000 (как в зале), 3 ряда × 10
+const wall = new THREE.Group();
+{
+  const R = 1000 * K, PER = 10, CH = 318 * K, CW = CH * 16 / 9, RING_H = 420 * K;
+  for (let r = 0; r < 4; r++) for (let i = 0; i < PER; i++) {
+    const th = (i + r * 0.5) / PER * Math.PI * 2;
+    const hue = ((i * 37 + r * 91) % 360) / 360;
+    const m = new THREE.MeshBasicMaterial({ color: new THREE.Color().setHSL(hue, 0.55, 0.42), side: THREE.DoubleSide });
+    const geo = new THREE.CylinderGeometry(R, R, CH, 12, 1, true, -CW / R / 2, CW / R);
+    const card = new THREE.Mesh(geo, m);
+    card.rotation.y = th; card.position.y = 1.0 + r * RING_H;
+    wall.add(card);
+  }
+}
+scene.add(wall);
+
+// ---------- модель ----------
+const loader = new GLTFLoader();
+let mixer, actions = {}, model, mats = [];
+const gltf = await loader.loadAsync(WEB ? 'man-web.glb' : 'man.glb');
+model = gltf.scene;
+model.traverse((o) => {
+  if (o.isMesh) {
+    o.frustumCulled = false;
+    const m = o.material;
+    // лёгкий френелевый контур, сильнее сверху (как будто свет сверху-сзади), не неоновая обводка
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uRim = { value: 0.32 }; m.userData.sh = sh;
+      sh.fragmentShader = 'uniform float uRim;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', `
+        { vec3 Vd = normalize(vViewPosition); float fr = pow(1.0 - clamp(dot(normal, Vd), 0.0, 1.0), 3.0);
+          float up = 0.35 + 0.65 * smoothstep(-0.4, 0.7, normal.y);
+          gl_FragColor.rgb += vec3(0.86, 0.88, 0.95) * fr * up * uRim; }
+        #include <dithering_fragment>`);
+    };
+    mats.push(m);
+  }
+});
+scene.add(model);
+mixer = new THREE.AnimationMixer(model);
+for (const clip of gltf.animations) {
+  const a = mixer.clipAction(clip);
+  if (clip.name === 'land') { a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; } // время = длительность → последний кадр, без перескока в 0
+  a.play(); a.enabled = false; a.timeScale = 0; actions[clip.name] = a;
+}
+
+// ---------- режимы ----------
+let mode = 'fall';
+const st = { fall: { target: 0, phase: 0 }, land: { target: 0, phase: 0 }, panic: { target: 0, phase: 0 }, chain: { target: 0, phase: 0 } };
+let cur = 'fall'; // какой клип сейчас играет (в chain меняется)
+function useClip(c) { cur = c; for (const k in actions) { actions[k].enabled = k === c; actions[k].setEffectiveWeight(k === c ? 1 : 0); } }
+function setMode(m) {
+  mode = m;
+  useClip(m === 'chain' ? 'fall' : m);
+  for (const [id, k] of [['bFall', 'fall'], ['bLand', 'land'], ['bPanic', 'panic'], ['bChain', 'chain']]) document.getElementById(id).classList.toggle('on', m === k);
+  const hall = m === 'panic', ground = m === 'land' || m === 'chain';
+  wall.visible = hall; floor.visible = shadowCatcher.visible = spot.visible = hall || ground;
+  hemi.intensity = hall ? 0.9 : 0.35;
+  rimA.intensity = hall ? 2.4 : 3.2; rimB.intensity = hall ? 1.6 : 2.2;
+  mats.forEach((m) => { if (m.userData.sh) m.userData.sh.uniforms.uRim.value = hall ? 0.22 : 0.32; });
+  if (hall) {
+    // камера зала: y 330, z -760, pitch -0.05 (взгляд чуть вверх), смотрим в спину
+    camera.position.set(0, 330 * K, -760 * K);
+    const D = 10; controls.target.set(0, 330 * K + Math.tan(0.05) * D, -760 * K + D);
+  } else if (ground) {
+    // приземление: сбоку-спереди на высоте груди, видно всё: лежит → встаёт → отряхивается
+    camera.position.set(2.5, 1.15, 2.0); controls.target.set(0, 0.62, -0.25);
+  } else {
+    camera.position.set(2.6, 1.6, 1.4); controls.target.set(0, 0.95, 0.35);
+  }
+  controls.update();
+  syncSlider();
+}
+document.getElementById('bFall').onclick = () => setMode('fall');
+document.getElementById('bPanic').onclick = () => setMode('panic');
+document.getElementById('bLand').onclick = () => setMode('land');
+document.getElementById('bChain').onclick = () => setMode('chain');
+
+const prog = document.getElementById('prog'), pv = document.getElementById('pv');
+function syncSlider() { const s = st[mode]; const p = s.target / CYCLES[mode]; prog.value = p; pv.textContent = p.toFixed(3); }
+prog.addEventListener('input', () => { st[mode].target = +prog.value * CYCLES[mode]; pv.textContent = (+prog.value).toFixed(3); });
+addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const s = st[mode];
+  s.target = Math.min(CYCLES[mode], Math.max(0, s.target + e.deltaY / PX_PER_CYCLE[mode]));
+  syncSlider();
+}, { passive: false });
+
+function resize() {
+  const W = innerWidth, H = innerHeight;
+  renderer.setSize(W, H);
+  camera.aspect = W / H;
+  // как в tunnel.js: F = max(W,H)*0.62 → вертикальный угол
+  camera.fov = 2 * Math.atan((H / 2) / (Math.max(W, H) * 0.62)) * 180 / Math.PI;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+// Время анимации = фаза скролла. Без скролла фаза не меняется → поза стоит.
+function apply(s) {
+  let clip = mode, f;
+  if (mode === 'chain') { // px → клип и его фаза
+    const p = Math.min(CHAIN_LEN, Math.max(0, s.phase));
+    if (p < CHAIN.fall) { clip = 'fall'; f = (p / 900) % 1; }
+    else if (p < CHAIN.fall + CHAIN.land) { clip = 'land'; f = (p - CHAIN.fall) / CHAIN.land; }
+    else { clip = 'panic'; f = ((p - CHAIN.fall - CHAIN.land) / CHAIN.panic) % 1; }
+  } else if (mode === 'land') f = Math.min(1, Math.max(0, s.phase));
+  else f = s.phase - Math.floor(s.phase);
+  if (clip !== cur) useClip(clip);
+  const a = actions[clip], dur = a.getClip().duration;
+  a.time = f * dur; mixer.update(0);
+  // в зале работы плывут по кругу тоже от скролла
+  wall.rotation.y = -s.phase * 0.9;
+  if (mode !== 'fall') {
+    const v = new THREE.Vector3();
+    ['Hips', 'L_Foot', 'R_Foot'].forEach((n, i) => { model.getObjectByName(n).getWorldPosition(v); blobs[i].position.x = v.x; blobs[i].position.z = v.z + (i ? 0.04 : 0); });
+  }
+}
+const clock = new THREE.Clock();
+let last = { phase: -1, mode: '' };
+// контурный свет всегда за фигурой относительно камеры (сверху-сбоку), чтобы силуэт читался с любой точки
+const _d = new THREE.Vector3(), _r = new THREE.Vector3();
+function placeRims() {
+  const c = controls.target;
+  _d.subVectors(c, camera.position).setY(0).normalize();
+  _r.crossVectors(_d, new THREE.Vector3(0, 1, 0)).normalize();
+  rimA.position.copy(c).addScaledVector(_d, 3.2).addScaledVector(_r, 2.0).add(new THREE.Vector3(0, 2.6, 0));
+  rimB.position.copy(c).addScaledVector(_d, 3.0).addScaledVector(_r, -2.4).add(new THREE.Vector3(0, 1.8, 0));
+  rimA.target.position.copy(c); rimB.target.position.copy(c); rimA.target.updateMatrixWorld(); rimB.target.updateMatrixWorld();
+}
+function frame() {
+  placeRims();
+  const dt = Math.min(clock.getDelta(), 0.05), s = st[mode];
+  const d = s.target - s.phase;
+  s.phase = Math.abs(d) < 1e-5 ? s.target : s.phase + d * (1 - Math.exp(-dt * 14)); // короткое сглаживание, потом точная остановка
+  if (s.phase !== last.phase || mode !== last.mode) { apply(s); last = { phase: s.phase, mode }; }
+  renderer.render(scene, camera);
+  const a = actions[cur];
+  document.getElementById('info').textContent =
+    `превью, не сайт${WEB ? ' · man-web.glb' : ''} · режим: ${mode} · клип: ${cur} · время клипа ${a.time.toFixed(3)} / ${a.getClip().duration}s\n` +
+    `крути колесо: вперёд = анимация вперёд, назад = назад, стоп = поза стоит. Мышь: вращать камеру.`;
+  requestAnimationFrame(frame);
+}
+setMode('fall');
+requestAnimationFrame(frame);
+
+// для проверки: точная фаза без сглаживания
+window.__fig = {
+  set(m, phase) { if (m !== mode) setMode(m); placeRims(); st[m].target = st[m].phase = phase; apply(st[m]); renderer.render(scene, camera); syncSlider(); return { clip: cur, time: actions[cur].time }; },
+  bones() { const out = {}; model.traverse((o) => { if (o.isBone) out[o.name] = o.quaternion.toArray().map((v) => +v.toFixed(5)); }); return out; },
+  info() { let tris = 0; model.traverse((o) => { if (o.isMesh) tris += o.geometry.index.count / 3; }); return { file: WEB ? 'man-web.glb' : 'man.glb', tris, clips: Object.fromEntries(Object.entries(actions).map(([k, a]) => [k, a.getClip().duration])), bones: Object.keys(this.bones()).length }; },
+  // позиция таза (мир) для проверки швов
+  hips() { return model.getObjectByName('Hips').position.toArray().map((v) => +v.toFixed(5)); },
+  camera, controls, model, actions, mats, scene, renderer,
+  // осмотр формы: серый материал и бинд-поза (только для проверки)
+  grey(on = true) { mats.forEach((m) => { m.color.set(on ? 0x9a9a9a : 0x050505); }); renderer.render(scene, camera); },
+  // лист кадров для проверки: несколько фаз в одной картинке поверх страницы; unsheet() убирает
+  sheet(clip, phases, cam, tgt, grey, cols = 4) {
+    this.set(clip, 0); this.grey(!!grey);
+    if (cam) { camera.position.set(...cam); controls.target.set(...tgt); controls.update(); placeRims(); }
+    const src = renderer.domElement, tw = src.width / 2, th = src.height / 2, rows = Math.ceil(phases.length / cols);
+    const c = document.getElementById('sheet') || Object.assign(document.createElement('canvas'), { id: 'sheet' });
+    c.width = tw * cols; c.height = th * rows;
+    Object.assign(c.style, { position: 'fixed', left: 0, top: 0, width: '100vw', height: (100 * th * rows / (tw * cols)) + 'vw', zIndex: 9, background: '#000' });
+    document.body.appendChild(c); const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+    phases.forEach((p, i) => { this.set(clip, p); g.drawImage(src, (i % cols) * tw, Math.floor(i / cols) * th, tw, th); g.fillStyle = '#888'; g.font = '20px monospace'; g.fillText(clip + ' ' + p.toFixed(3), (i % cols) * tw + 10, Math.floor(i / cols) * th + 26); });
+    return [c.width, c.height];
+  },
+  unsheet() { const c = document.getElementById('sheet'); if (c) c.remove(); },
+  bind() { for (const k in actions) actions[k].enabled = false; model.traverse((o) => { if (o.isBone) o.quaternion.identity(); }); model.getObjectByName('Hips').position.set(0, 0.95, 0); renderer.render(scene, camera); },
+};
+</script>
+</body>
+</html>
